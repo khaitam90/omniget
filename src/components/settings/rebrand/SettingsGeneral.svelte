@@ -16,6 +16,7 @@
     ["fr", "settings.appearance.lang_fr"], ["it", "settings.appearance.lang_it"], ["ru", "settings.appearance.lang_ru"],
     ["el", "settings.appearance.lang_el"], ["fa", "settings.appearance.lang_fa"], ["lo", "settings.appearance.lang_lo"],
     ["ja", "settings.appearance.lang_ja"], ["zh", "settings.appearance.lang_zh"], ["zh-TW", "settings.appearance.lang_zh_tw"],
+    ["vi", "settings.appearance.lang_vi"],
   ] as const;
 
   const onLinux = typeof navigator !== "undefined" && /linux/i.test(navigator.userAgent);

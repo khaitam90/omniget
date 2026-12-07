@@ -66,6 +66,11 @@ const config = {
       namespace: "",
       loader: async () => (await import("./lo.json")).default,
     },
+    {
+      locale: "vi",
+      namespace: "",
+      loader: async () => (await import("./vi.json")).default,
+    },
   ],
 };
 

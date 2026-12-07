@@ -33,7 +33,7 @@ pub fn reconcile_close(s: &mut AppSettings, old_background: bool, old_exit_on_cl
 }
 
 pub const APP_LANGUAGES: &[&str] = &[
-    "en", "ru", "el", "pt", "zh", "zh-TW", "ja", "it", "fr", "es", "fa", "lo",
+    "en", "ru", "el", "pt", "zh", "zh-TW", "ja", "it", "fr", "es", "fa", "lo", "vi",
 ];
 
 pub fn apply_live(app: &tauri::AppHandle, before: &AppSettings, after: &AppSettings) {

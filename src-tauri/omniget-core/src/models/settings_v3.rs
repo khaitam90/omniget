@@ -12,8 +12,8 @@ pub const SETTINGS_SCHEMA_VERSION: u32 = 3;
 
 pub const DEFAULT_PRESET: &str = "omniget-desktop";
 
-pub const SUPPORTED_LANGUAGES: [&str; 12] = [
-    "en", "pt", "es", "fr", "it", "ru", "el", "fa", "lo", "ja", "zh", "zh-TW",
+pub const SUPPORTED_LANGUAGES: [&str; 13] = [
+    "en", "pt", "es", "fr", "it", "ru", "el", "fa", "lo", "ja", "zh", "zh-TW", "vi",
 ];
 
 pub const WORKSPACE_PRESETS: [&str; 6] = [
