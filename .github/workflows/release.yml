@@ -147,7 +147,8 @@ jobs:
           set -euo pipefail
           [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ] || exit 0
           mkdir -p "$HOME/.tauri"
-          npx -y @tauri-apps/cli@2.12.6 signer generate --password "" -w "$HOME/.tauri/omniget-updater.key"
+          pnpm exec tauri signer generate --password "" -w "$HOME/.tauri/omniget-updater.key"
+          node -e 'const{join}=require("path"),{existsSync}=require("fs"),{homedir}=require("os");const f=join(homedir(),".tauri","omniget-updater.key");if(!existsSync(f))throw new Error("key not where release-local.mjs looks: "+f);console.log("updater key ready:",f)'
 
       - name: Build, sign and collect
         if: env.SIGNPATH != 'true'
