@@ -138,6 +138,17 @@ jobs:
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
           security find-identity -v -p codesigning "$KC" | tail -1
 
+      - name: Throwaway updater key (fork has no signing secret)
+        if: env.SIGNPATH != 'true'
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ] || exit 0
+          mkdir -p "$HOME/.tauri"
+          npx -y @tauri-apps/cli@2.12.6 signer generate --password "" -w "$HOME/.tauri/omniget-updater.key"
+
       - name: Build, sign and collect
         if: env.SIGNPATH != 'true'
         shell: bash
