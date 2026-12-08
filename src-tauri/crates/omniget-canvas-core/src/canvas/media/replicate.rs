@@ -36,7 +36,16 @@ static KINDS: LazyLock<Mutex<HashMap<String, String>>> =
 /// Inputs that carry media rather than a setting. They become reference
 /// images, not parameters, exactly as the shipped provider treats them.
 const MEDIA_INPUTS: &[&str] = &[
-    "image", "images", "mask", "video", "audio", "reference", "file", "upload", "frame", "subject",
+    "image",
+    "images",
+    "mask",
+    "video",
+    "audio",
+    "reference",
+    "file",
+    "upload",
+    "frame",
+    "subject",
 ];
 
 fn is_media_input(name: &str) -> bool {

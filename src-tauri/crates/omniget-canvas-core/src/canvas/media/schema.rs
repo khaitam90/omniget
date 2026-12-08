@@ -77,7 +77,9 @@ pub fn model_id(s: &str) -> bool {
         && s.len() <= 128
         && s.as_bytes()[0].is_ascii_alphanumeric()
         && !s.ends_with('/')
-        && !s.split('/').any(|seg| seg.is_empty() || seg == "." || seg == "..")
+        && !s
+            .split('/')
+            .any(|seg| seg.is_empty() || seg == "." || seg == "..")
         && s.bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.' | b'/'))
 }
