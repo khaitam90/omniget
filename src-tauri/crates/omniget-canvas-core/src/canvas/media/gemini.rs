@@ -85,18 +85,27 @@ pub struct GeminiTransport {
 }
 
 impl GeminiTransport {
-    /// The first Gemini key saved in the app's key store, or none when the
-    /// person has not added one yet.
+    /// The Gemini key the person saved, from the key store or from the app's
+    /// own AI screen; none when they have not added one yet.
     pub fn configured() -> Option<Self> {
-        let keys = omniget_core::core::tools::ai_keys::list();
-        let view = keys.into_iter().find(|k| k.kind == "gemini" && k.has_key)?;
-        let entry = omniget_core::core::tools::ai_keys::entry_with_secret(&view.id).ok()?;
-        if entry.key.trim().is_empty() {
+        let stored = omniget_core::core::tools::ai_keys::list()
+            .into_iter()
+            .find(|k| k.kind == "gemini" && k.has_key)
+            .and_then(|v| omniget_core::core::tools::ai_keys::entry_with_secret(&v.id).ok())
+            .filter(|e| !e.key.trim().is_empty());
+        if let Some(entry) = stored {
+            return Some(Self {
+                key: entry.key,
+                base: native_base(&entry.base_url),
+            });
+        }
+        let (kind, key, base) = super::app_connection()?;
+        if kind != "gemini" {
             return None;
         }
         Some(Self {
-            key: entry.key,
-            base: native_base(&entry.base_url),
+            key,
+            base: native_base(&base),
         })
     }
 

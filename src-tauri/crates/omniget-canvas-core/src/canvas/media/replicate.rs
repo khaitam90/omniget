@@ -74,23 +74,34 @@ pub struct ReplicateTransport {
 }
 
 impl ReplicateTransport {
-    /// The first Replicate key saved in the app's key store.
+    /// The Replicate key the person saved, from the key store or from the app's
+    /// own AI screen when its endpoint points at Replicate.
     pub fn configured() -> Option<Self> {
-        let keys = omniget_core::core::tools::ai_keys::list();
-        let view = keys.into_iter().find(replicate_key)?;
-        let entry = omniget_core::core::tools::ai_keys::entry_with_secret(&view.id).ok()?;
-        if entry.key.trim().is_empty() {
+        let stored = omniget_core::core::tools::ai_keys::list()
+            .into_iter()
+            .find(replicate_key)
+            .and_then(|v| omniget_core::core::tools::ai_keys::entry_with_secret(&v.id).ok())
+            .filter(|e| !e.key.trim().is_empty());
+        if let Some(entry) = stored {
+            return Some(Self::new(entry.key, &entry.base_url));
+        }
+        let (_, key, base) = super::app_connection()?;
+        if !points_at_replicate(&base) {
             return None;
         }
-        let base = entry.base_url.trim().trim_end_matches('/');
-        Some(Self {
-            key: entry.key,
+        Some(Self::new(key, &base))
+    }
+
+    fn new(key: String, base_url: &str) -> Self {
+        let base = base_url.trim().trim_end_matches('/');
+        Self {
+            key,
             base: if base.is_empty() {
                 DEFAULT_BASE.to_string()
             } else {
                 base.to_string()
             },
-        })
+        }
     }
 
     fn client(&self) -> Result<reqwest::Client, String> {

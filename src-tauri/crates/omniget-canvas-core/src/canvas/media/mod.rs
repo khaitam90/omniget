@@ -26,6 +26,20 @@ pub fn ledger() -> Result<Arc<Ledger>, String> {
     Ok(LEDGER.get_or_init(|| l).clone())
 }
 
+/// The provider the person saved on the app's own AI screen: its kind id, the
+/// key and the base url. Nothing in the app writes an `ai_keys` entry, so this
+/// screen is where a pasted key actually lands.
+pub fn app_connection() -> Option<(String, String, String)> {
+    let cfg = omniget_core::core::ai::get();
+    let kind = cfg.provider_id();
+    let key = cfg.openai_key.trim().to_string();
+    if kind.is_empty() || key.is_empty() {
+        return None;
+    }
+    let base = omniget_core::core::tools::ai_keys::app_base_url(&kind, &cfg.local_base_url);
+    Some((kind, key, base))
+}
+
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
