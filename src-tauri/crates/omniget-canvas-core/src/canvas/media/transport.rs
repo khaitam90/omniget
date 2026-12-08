@@ -20,6 +20,12 @@ pub trait MediaTransport: Send + Sync {
     async fn recent(&self, size: u32) -> Result<Vec<JobStatus>, String>;
     async fn balance(&self) -> Result<(f64, String), String>;
     async fn spends(&self) -> Result<Vec<Spend>, String>;
+
+    /// The finished media itself, for a provider that answers inline instead
+    /// of with a public URL. None means the result is at `JobStatus::result_url`.
+    async fn result_bytes(&self, _job: &str) -> Result<Option<(Vec<u8>, String)>, String> {
+        Ok(None)
+    }
 }
 
 pub struct CliTransport {

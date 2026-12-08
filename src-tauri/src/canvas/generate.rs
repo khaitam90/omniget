@@ -5,8 +5,8 @@ use std::time::{Duration, Instant};
 
 use omniget_canvas_core::canvas::layout::free_spot_in;
 use omniget_canvas_core::canvas::media::{
-    self, schema, Actor, CliTransport, GenRequest, Intent, JobStatus, MediaTransport, ModelSchema,
-    ModelSummary, Reserve,
+    self, schema, Actor, CliTransport, GeminiTransport, GenRequest, Intent, JobStatus,
+    MediaTransport, ModelSchema, ModelSummary, Reserve,
 };
 use omniget_canvas_core::canvas::model::{
     default_size, new_id, CanvasNode, Connection, ConnectionKind, NodeKind, Point,
@@ -37,6 +37,10 @@ fn store() -> Arc<CanvasStore> {
 }
 
 fn transport() -> Result<Arc<dyn MediaTransport>, String> {
+    // A Gemini key in the key store needs nothing else installed, so it wins.
+    if let Some(g) = GeminiTransport::configured() {
+        return Ok(Arc::new(g));
+    }
     Ok(Arc::new(CliTransport::locate()?))
 }
 
@@ -801,23 +805,38 @@ fn dims(bytes: &[u8]) -> Option<(f64, f64)> {
 
 async fn finish(i: &Intent, job: &JobStatus, ws: &str, floor: &str) -> Result<(), String> {
     let ledger = media::ledger()?;
-    let url = job
-        .result_url
-        .clone()
-        .ok_or("GENERATION_NO_RESULT: the job finished without an image")?;
-    let fetched = match media::fetch_result(&url).await {
-        Ok(f) => f,
-        Err(e) => {
-            let msg =
-                format!("GENERATION_DOWNLOAD_FAILED: {e}; search again to retry the download");
-            let _ = patch(
-                ws,
-                floor,
-                &i.node,
-                json!({ "state": "uncertain", "error": msg, "progress": null }),
-            );
-            emit(ws, &i.node, json!({ "state": "uncertain", "error": msg }));
-            return Err(msg);
+    // A provider that answers inline hands the bytes straight over; the others
+    // publish a URL to download.
+    let fetched = match transport()?.result_bytes(&job.id).await.unwrap_or(None) {
+        Some((bytes, mime)) => {
+            let sha256 = hex::encode(Sha256::digest(&bytes));
+            media::Fetched {
+                bytes,
+                mime,
+                sha256,
+            }
+        }
+        None => {
+            let url = job
+                .result_url
+                .clone()
+                .ok_or("GENERATION_NO_RESULT: the job finished without an image")?;
+            match media::fetch_result(&url).await {
+                Ok(f) => f,
+                Err(e) => {
+                    let msg = format!(
+                        "GENERATION_DOWNLOAD_FAILED: {e}; search again to retry the download"
+                    );
+                    let _ = patch(
+                        ws,
+                        floor,
+                        &i.node,
+                        json!({ "state": "uncertain", "error": msg, "progress": null }),
+                    );
+                    emit(ws, &i.node, json!({ "state": "uncertain", "error": msg }));
+                    return Err(msg);
+                }
+            }
         }
     };
     let s = store();

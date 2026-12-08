@@ -1,0 +1,371 @@
+//! Google Gemini as a media provider.
+//!
+//! The provider the Canvas shipped with is a third-party CLI that has to be
+//! installed and logged in separately. This one talks to Gemini's own HTTP API
+//! with a key from the app's key store, so generating an image needs no extra
+//! program on the machine.
+//!
+//! Gemini answers with the image inline rather than a public URL, so the bytes
+//! come back through [`MediaTransport::result_bytes`] instead of `result_url`.
+
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
+
+use async_trait::async_trait;
+use base64::Engine as _;
+use serde_json::{json, Map, Value};
+
+use super::schema::{GenRequest, JobStatus, ModelSchema, ModelSummary, ParamSpec, Spend};
+use super::transport::MediaTransport;
+
+const DEFAULT_BASE: &str = "https://generativelanguage.googleapis.com/v1beta";
+const MAX_RESULT: usize = 32 * 1024 * 1024;
+const TIMEOUT: Duration = Duration::from_secs(180);
+
+const ASPECTS: &[&str] = &[
+    "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9",
+];
+
+/// The id shown on the canvas, the name Gemini expects, and a label.
+/// Canvas ids carry no dots: `schema::identifier` rejects them.
+const MODELS: &[(&str, &str, &str)] = &[(
+    "gemini-25-flash-image",
+    "gemini-2.5-flash-image",
+    "Gemini 2.5 Flash Image",
+)];
+
+fn real_model(id: &str) -> Option<&'static str> {
+    MODELS.iter().find(|(k, _, _)| *k == id).map(|(_, r, _)| *r)
+}
+
+fn label(id: &str) -> &'static str {
+    MODELS
+        .iter()
+        .find(|(k, _, _)| *k == id)
+        .map(|(_, _, l)| *l)
+        .unwrap_or("Gemini image")
+}
+
+type Bytes = LazyLock<Mutex<HashMap<String, (Vec<u8>, String)>>>;
+
+/// Reference images, by the id `upload` handed out.
+static REFS: Bytes = LazyLock::new(|| Mutex::new(HashMap::new()));
+/// Finished results, by job id.
+static DONE: Bytes = LazyLock::new(|| Mutex::new(HashMap::new()));
+/// Jobs of this run of the app. Gemini finishes inside `submit`, so a job is
+/// never left pending across a restart.
+static JOBS: LazyLock<Mutex<HashMap<String, JobStatus>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+pub struct GeminiTransport {
+    key: String,
+    base: String,
+}
+
+impl GeminiTransport {
+    /// The first Gemini key saved in the app's key store, or none when the
+    /// person has not added one yet.
+    pub fn configured() -> Option<Self> {
+        let keys = omniget_core::core::tools::ai_keys::list();
+        let view = keys.into_iter().find(|k| k.kind == "gemini" && k.has_key)?;
+        let entry = omniget_core::core::tools::ai_keys::entry_with_secret(&view.id).ok()?;
+        if entry.key.trim().is_empty() {
+            return None;
+        }
+        Some(Self {
+            key: entry.key,
+            base: native_base(&entry.base_url),
+        })
+    }
+
+    async fn post(&self, path: &str, body: Value) -> Result<Value, String> {
+        let client = reqwest::Client::builder()
+            .timeout(TIMEOUT)
+            .build()
+            .map_err(|_| "PROVIDER_CLIENT_UNAVAILABLE".to_string())?;
+        let res = client
+            .post(format!("{}/{path}", self.base))
+            .header("x-goog-api-key", &self.key)
+            .json(&body)
+            .send()
+            .await
+            .map_err(|e| format!("PROVIDER_UNREACHABLE: {e}"))?;
+        let code = res.status().as_u16();
+        let text = res.text().await.unwrap_or_default();
+        if !(200..300).contains(&code) {
+            return Err(provider_error(code, &text));
+        }
+        serde_json::from_str(&text).map_err(|_| "PROVIDER_BAD_RESPONSE".to_string())
+    }
+}
+
+/// The key store holds the OpenAI-compatible base url for chat; the native
+/// media API lives one level up, without the `/openai` suffix.
+fn native_base(saved: &str) -> String {
+    let s = saved.trim().trim_end_matches('/');
+    let s = s.strip_suffix("/openai").unwrap_or(s);
+    if s.is_empty() {
+        DEFAULT_BASE.to_string()
+    } else {
+        s.to_string()
+    }
+}
+
+fn provider_error(code: u16, body: &str) -> String {
+    let detail = serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|v| v["error"]["message"].as_str().map(str::to_string))
+        .unwrap_or_else(|| body.chars().take(200).collect());
+    match code {
+        400 => format!("PROVIDER_REQUEST_REJECTED: {detail}"),
+        401 | 403 => format!("PROVIDER_KEY_REJECTED: {detail}"),
+        404 => format!("PROVIDER_MODEL_UNAVAILABLE: {detail}"),
+        429 => format!("PROVIDER_RATE_LIMITED: {detail}"),
+        _ => format!("PROVIDER_FAILED: {code} {detail}"),
+    }
+}
+
+/// Why no image came back: a safety block reads as a refusal, not a crash.
+fn refusal(raw: &Value) -> String {
+    let why = raw["candidates"][0]["finishReason"]
+        .as_str()
+        .or_else(|| raw["promptFeedback"]["blockReason"].as_str())
+        .unwrap_or("the answer held no image");
+    format!("PROVIDER_NO_IMAGE: {why}")
+}
+
+fn inline_image(raw: &Value) -> Result<(Vec<u8>, String), String> {
+    let Some(parts) = raw["candidates"][0]["content"]["parts"].as_array() else {
+        return Err(refusal(raw));
+    };
+    for p in parts {
+        let d = if p.get("inlineData").is_some() {
+            &p["inlineData"]
+        } else {
+            &p["inline_data"]
+        };
+        let Some(b64) = d["data"].as_str() else {
+            continue;
+        };
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(b64)
+            .map_err(|_| "PROVIDER_BAD_RESPONSE".to_string())?;
+        if bytes.len() > MAX_RESULT {
+            return Err("PROVIDER_RESULT_TOO_LARGE".into());
+        }
+        let mime = super::sniff_image(&bytes)
+            .map(str::to_string)
+            .ok_or("PROVIDER_RESULT_NOT_AN_IMAGE")?;
+        return Ok((bytes, mime));
+    }
+    Err(refusal(raw))
+}
+
+#[async_trait]
+impl MediaTransport for GeminiTransport {
+    async fn models(&self, kind: &str) -> Result<Vec<ModelSummary>, String> {
+        if kind != "image" {
+            return Ok(Vec::new());
+        }
+        Ok(MODELS
+            .iter()
+            .map(|(id, _, name)| ModelSummary {
+                model: (*id).to_string(),
+                name: (*name).to_string(),
+                kind: "image".to_string(),
+            })
+            .collect())
+    }
+
+    async fn schema(&self, model: &str) -> Result<ModelSchema, String> {
+        if real_model(model).is_none() {
+            return Err("PROVIDER_INVALID_MODEL".into());
+        }
+        Ok(ModelSchema {
+            model: model.to_string(),
+            name: label(model).to_string(),
+            kind: "image".to_string(),
+            params: vec![ParamSpec {
+                name: "aspect_ratio".to_string(),
+                ty: "string".to_string(),
+                default: json!("1:1"),
+                required: false,
+                options: ASPECTS.iter().map(|s| (*s).to_string()).collect(),
+                editable: true,
+            }],
+            references: true,
+        })
+    }
+
+    /// Google bills this key on its own console, so there is nothing to
+    /// reserve here. The ledger still records the job.
+    async fn cost(&self, _schema: &ModelSchema, _req: &GenRequest) -> Result<f64, String> {
+        Ok(0.0)
+    }
+
+    async fn upload(&self, file: &Path) -> Result<String, String> {
+        if !file.is_absolute() || !file.is_file() {
+            return Err("PROVIDER_INVALID_REFERENCE".into());
+        }
+        let bytes = std::fs::read(file).map_err(|_| "PROVIDER_INVALID_REFERENCE".to_string())?;
+        if bytes.len() > MAX_RESULT {
+            return Err("PROVIDER_INVALID_REFERENCE".into());
+        }
+        let mime = super::sniff_image(&bytes).ok_or("PROVIDER_INVALID_REFERENCE")?;
+        let id = uuid::Uuid::new_v4().to_string();
+        lock(&REFS).insert(id.clone(), (bytes, mime.to_string()));
+        Ok(id)
+    }
+
+    async fn submit(
+        &self,
+        schema: &ModelSchema,
+        req: &GenRequest,
+    ) -> Result<Option<String>, String> {
+        let real = real_model(&req.model).ok_or("PROVIDER_INVALID_MODEL")?;
+        let mut parts = vec![json!({ "text": req.prompt })];
+        {
+            let refs = lock(&REFS);
+            for id in &req.references {
+                let (bytes, mime) = refs.get(id).ok_or("PROVIDER_INVALID_REFERENCE")?;
+                parts.push(json!({
+                    "inline_data": {
+                        "mime_type": mime,
+                        "data": base64::engine::general_purpose::STANDARD.encode(bytes),
+                    }
+                }));
+            }
+        }
+        let mut image_config = Map::new();
+        if let Some(a) = req.params.get("aspect_ratio").and_then(Value::as_str) {
+            if ASPECTS.contains(&a) {
+                image_config.insert("aspectRatio".to_string(), json!(a));
+            }
+        }
+        let body = json!({
+            "contents": [{ "parts": parts }],
+            "generationConfig": {
+                "responseModalities": ["IMAGE"],
+                "imageConfig": Value::Object(image_config),
+            }
+        });
+        let raw = self
+            .post(&format!("models/{real}:generateContent"), body)
+            .await?;
+        let (bytes, mime) = inline_image(&raw)?;
+        let id = uuid::Uuid::new_v4().simple().to_string();
+        lock(&DONE).insert(id.clone(), (bytes, mime));
+        lock(&JOBS).insert(
+            id.clone(),
+            JobStatus {
+                id: id.clone(),
+                status: "completed".to_string(),
+                raw_status: "done".to_string(),
+                model: req.model.clone(),
+                name: schema.name.clone(),
+                prompt: req.prompt.clone(),
+                created_at: crate::canvas::model::now_rfc3339(),
+                result_url: None,
+            },
+        );
+        Ok(Some(id))
+    }
+
+    async fn status(&self, id: &str) -> Result<JobStatus, String> {
+        lock(&JOBS)
+            .get(id)
+            .cloned()
+            .ok_or_else(|| "PROVIDER_OUTCOME_UNKNOWN: that job is not from this run".to_string())
+    }
+
+    async fn recent(&self, size: u32) -> Result<Vec<JobStatus>, String> {
+        let jobs = lock(&JOBS);
+        let mut out: Vec<JobStatus> = jobs.values().cloned().collect();
+        out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        out.truncate(size as usize);
+        Ok(out)
+    }
+
+    async fn balance(&self) -> Result<(f64, String), String> {
+        Err("PROVIDER_BALANCE_UNAVAILABLE: Google bills this key on its own console".into())
+    }
+
+    async fn spends(&self) -> Result<Vec<Spend>, String> {
+        Ok(Vec::new())
+    }
+
+    async fn result_bytes(&self, job: &str) -> Result<Option<(Vec<u8>, String)>, String> {
+        Ok(lock(&DONE).get(job).cloned())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::canvas::media::schema;
+
+    const PNG: &[u8] = b"\x89PNG\r\n\x1a\n_rest_of_a_tiny_file";
+
+    #[test]
+    fn every_model_id_is_a_canvas_identifier() {
+        for (id, real, _) in MODELS {
+            assert!(schema::identifier(id), "{id} would be rejected by the canvas");
+            assert!(real.contains('.'), "{real} should be Gemini's own name");
+        }
+    }
+
+    #[test]
+    fn the_native_base_drops_the_openai_suffix() {
+        assert_eq!(native_base(""), DEFAULT_BASE);
+        assert_eq!(
+            native_base("https://generativelanguage.googleapis.com/v1beta/openai"),
+            "https://generativelanguage.googleapis.com/v1beta"
+        );
+        assert_eq!(native_base("https://proxy.test/v1/"), "https://proxy.test/v1");
+    }
+
+    #[test]
+    fn an_inline_image_comes_back_with_its_real_mime() {
+        let b64 = base64::engine::general_purpose::STANDARD.encode(PNG);
+        let raw = json!({
+            "candidates": [{ "content": { "parts": [
+                { "text": "here you go" },
+                { "inlineData": { "mimeType": "image/jpeg", "data": b64 } }
+            ] } }]
+        });
+        let (bytes, mime) = inline_image(&raw).expect("an image");
+        assert_eq!(bytes, PNG);
+        // sniffed, not taken from the provider's word for it
+        assert_eq!(mime, "image/png");
+    }
+
+    #[test]
+    fn a_safety_block_reads_as_a_refusal() {
+        let raw = json!({ "promptFeedback": { "blockReason": "SAFETY" } });
+        let e = inline_image(&raw).expect_err("no image");
+        assert!(e.starts_with("PROVIDER_NO_IMAGE"), "{e}");
+        assert!(e.contains("SAFETY"), "{e}");
+    }
+
+    #[test]
+    fn text_only_answers_are_a_refusal_too() {
+        let raw = json!({
+            "candidates": [{ "finishReason": "STOP", "content": { "parts": [{ "text": "no" }] } }]
+        });
+        let e = inline_image(&raw).expect_err("no image");
+        assert!(e.contains("STOP"), "{e}");
+    }
+
+    #[test]
+    fn a_rejected_key_says_so() {
+        let body = r#"{"error":{"message":"API key not valid"}}"#;
+        assert!(provider_error(403, body).starts_with("PROVIDER_KEY_REJECTED"));
+        assert!(provider_error(429, body).starts_with("PROVIDER_RATE_LIMITED"));
+    }
+}
