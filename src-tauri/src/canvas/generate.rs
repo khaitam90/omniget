@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use omniget_canvas_core::canvas::layout::free_spot_in;
 use omniget_canvas_core::canvas::media::{
     self, schema, Actor, CliTransport, GeminiTransport, GenRequest, Intent, JobStatus,
-    MediaTransport, ModelSchema, ModelSummary, Reserve,
+    MediaTransport, ModelSchema, ModelSummary, ReplicateTransport, Reserve,
 };
 use omniget_canvas_core::canvas::model::{
     default_size, new_id, CanvasNode, Connection, ConnectionKind, NodeKind, Point,
@@ -37,7 +37,12 @@ fn store() -> Arc<CanvasStore> {
 }
 
 fn transport() -> Result<Arc<dyn MediaTransport>, String> {
-    // A Gemini key in the key store needs nothing else installed, so it wins.
+    // A key in the key store needs nothing else installed, so a key wins over
+    // the CLI. Replicate comes first of those: it reaches a whole catalogue,
+    // where the Gemini key reaches Google's own models.
+    if let Some(r) = ReplicateTransport::configured() {
+        return Ok(Arc::new(r));
+    }
     if let Some(g) = GeminiTransport::configured() {
         return Ok(Arc::new(g));
     }
@@ -385,7 +390,7 @@ async fn quote_inner(l: &Loaded, actor: Actor) -> Result<Value, String> {
         references: uploads,
     };
     let cost = schema::micro(t.cost(&p.schema, &req).await?);
-    let balance_micro = schema::micro(balance);
+    let balance_micro = balance.map(schema::micro);
     let ledger = media::ledger()?;
     let now = media::now_ms();
     let q = ledger.quote(
@@ -393,18 +398,18 @@ async fn quote_inner(l: &Loaded, actor: Actor) -> Result<Value, String> {
         &l.node.id,
         &p.fingerprint,
         cost,
-        Some(balance_micro),
+        balance_micro,
         Some(&account),
         now,
     )?;
-    let a = ledger.assess(&l.ws, cost, Some(balance_micro), now)?;
+    let a = ledger.assess(&l.ws, cost, balance_micro, now)?;
     let needs_approval = actor == Actor::Agent && a.needs_approval;
     let view = json!({
         "quoteId": q.id,
         "credits": credits(cost),
-        "left": credits(a.left.min(balance_micro)),
+        "left": credits(balance_micro.map_or(a.left, |b| a.left.min(b))),
         "budgetLeft": credits(a.left),
-        "balance": credits(balance_micro),
+        "balance": balance_micro.map(credits),
         "expiresAt": q.expires_ms,
         "fitsBudget": a.fits_budget && a.fits_balance,
         "needsApproval": needs_approval,
@@ -471,7 +476,7 @@ pub async fn submit(
         actor,
         model: &p.model,
         prompt: &p.prompt,
-        balance: schema::micro(balance),
+        balance: balance.map(schema::micro),
         now: media::now_ms(),
     });
     let (intent, dispatch) = match reserved {
@@ -1155,7 +1160,7 @@ pub async fn budget(
     };
     let balance = if with_balance {
         match transport() {
-            Ok(t) => t.balance().await.ok().map(|(c, _)| c),
+            Ok(t) => t.balance().await.ok().and_then(|(c, _)| c),
             Err(_) => None,
         }
     } else {

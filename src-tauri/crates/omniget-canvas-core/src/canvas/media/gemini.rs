@@ -292,8 +292,10 @@ impl MediaTransport for GeminiTransport {
         Ok(out)
     }
 
-    async fn balance(&self) -> Result<(f64, String), String> {
-        Err("PROVIDER_BALANCE_UNAVAILABLE: Google bills this key on its own console".into())
+    /// Google bills this key on its own console, so there is no balance to
+    /// read here. The name is what the reference cache is kept under.
+    async fn balance(&self) -> Result<(Option<f64>, String), String> {
+        Ok((None, "gemini".to_string()))
     }
 
     async fn spends(&self) -> Result<Vec<Spend>, String> {

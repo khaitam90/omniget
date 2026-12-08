@@ -38,7 +38,8 @@ export interface QuoteView {
   credits: number;
   left: number;
   budgetLeft: number;
-  balance: number;
+  /** null when the provider keeps no balance here and bills elsewhere. */
+  balance: number | null;
   expiresAt: number;
   fitsBudget: boolean;
   needsApproval: boolean;

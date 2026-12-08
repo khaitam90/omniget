@@ -69,6 +69,19 @@ pub fn identifier(s: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
+/// A provider's model id. Looser than [`identifier`] because catalogues name
+/// models `owner/name` and version them with dots, and stricter about the two
+/// shapes that would turn such a name into a path of its own.
+pub fn model_id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 128
+        && s.as_bytes()[0].is_ascii_alphanumeric()
+        && !s.ends_with('/')
+        && !s.split('/').any(|seg| seg.is_empty() || seg == "." || seg == "..")
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.' | b'/'))
+}
+
 fn media_name(name: &str) -> bool {
     let l = name.to_ascii_lowercase();
     MEDIA_WORDS.iter().any(|w| l.contains(w))
@@ -82,7 +95,7 @@ pub fn parse_model_list(raw: &Value, kind: &str) -> Result<Vec<ModelSummary>, St
         .filter_map(|v| {
             let model = v.get("job_type")?.as_str()?;
             let k = v.get("type").and_then(Value::as_str).unwrap_or("");
-            if !identifier(model) || k != kind {
+            if !model_id(model) || k != kind {
                 return None;
             }
             let name = v
@@ -294,7 +307,7 @@ pub fn args(verb: &str, schema: &ModelSchema, req: &GenRequest) -> Result<Vec<St
     if !matches!(verb, "cost" | "create") {
         return Err("PROVIDER_INVALID_VERB".into());
     }
-    if !identifier(&req.model) || req.model != schema.model {
+    if !model_id(&req.model) || req.model != schema.model {
         return Err("PROVIDER_MODEL_MISMATCH".into());
     }
     check_prompt(&req.prompt)?;

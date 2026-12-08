@@ -109,7 +109,8 @@ pub struct Reserve<'a> {
     pub actor: Actor,
     pub model: &'a str,
     pub prompt: &'a str,
-    pub balance: i64,
+    /// None when the provider keeps no balance here and bills elsewhere.
+    pub balance: Option<i64>,
     pub now: i64,
 }
 
@@ -384,7 +385,7 @@ impl Ledger {
             let amount = amount.ok_or(
                 "PROVIDER_QUOTE_INVALID: the quote expired, was used, or the prompt, params or references changed; quote again",
             )?;
-            let a = assess_in(tx, r.workspace, amount, Some(r.balance), r.now)?;
+            let a = assess_in(tx, r.workspace, amount, r.balance, r.now)?;
             if let Some(reason) = a.reason {
                 return Err(reason);
             }
@@ -626,7 +627,7 @@ mod tests {
             actor,
             model: "m",
             prompt: "p",
-            balance: 1_000_000_000,
+            balance: Some(1_000_000_000),
             now,
         })
     }
@@ -691,7 +692,7 @@ mod tests {
                 actor: Actor::Person,
                 model: "m",
                 prompt: "p",
-                balance: 1_000_000_000,
+                balance: Some(1_000_000_000),
                 now: 3,
             })
             .unwrap_err();
@@ -720,11 +721,25 @@ mod tests {
                 actor: Actor::Person,
                 model: "m",
                 prompt: "p",
-                balance: 1_000_000,
+                balance: Some(1_000_000),
                 now: 2,
             })
             .unwrap_err();
         assert!(low.starts_with("PROVIDER_BALANCE_LOW"));
+        let q3 = l.quote(WS, NODE, FP, 2_000_000, None, None, 0).unwrap();
+        let unknown = l.reserve(Reserve {
+            workspace: WS,
+            node: NODE,
+            key: "d",
+            quote: &q3.id,
+            fingerprint: FP,
+            actor: Actor::Person,
+            model: "m",
+            prompt: "p",
+            balance: None,
+            now: 3,
+        });
+        assert!(unknown.is_ok(), "no balance to read must not block");
     }
 
     #[test]

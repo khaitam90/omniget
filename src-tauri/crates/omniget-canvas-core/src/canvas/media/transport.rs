@@ -18,7 +18,9 @@ pub trait MediaTransport: Send + Sync {
     ) -> Result<Option<String>, String>;
     async fn status(&self, id: &str) -> Result<JobStatus, String>;
     async fn recent(&self, size: u32) -> Result<Vec<JobStatus>, String>;
-    async fn balance(&self) -> Result<(f64, String), String>;
+    /// Credits left and the account they belong to. None where the provider
+    /// keeps no balance of its own and bills the key on its own dashboard.
+    async fn balance(&self) -> Result<(Option<f64>, String), String>;
     async fn spends(&self) -> Result<Vec<Spend>, String>;
 
     /// The finished media itself, for a provider that answers inline instead
@@ -97,7 +99,7 @@ impl MediaTransport for CliTransport {
     }
 
     async fn schema(&self, model: &str) -> Result<ModelSchema, String> {
-        if !schema::identifier(model) {
+        if !schema::model_id(model) {
             return Err("PROVIDER_INVALID_MODEL".into());
         }
         let raw = self.run(tail(&["model", "get", model])).await?;
@@ -151,9 +153,10 @@ impl MediaTransport for CliTransport {
         Ok(schema::parse_jobs(&raw))
     }
 
-    async fn balance(&self) -> Result<(f64, String), String> {
+    async fn balance(&self) -> Result<(Option<f64>, String), String> {
         let raw = self.run(tail(&["account", "status"])).await?;
-        schema::parse_balance(&raw)
+        let (credits, account) = schema::parse_balance(&raw)?;
+        Ok((Some(credits), account))
     }
 
     async fn spends(&self) -> Result<Vec<Spend>, String> {

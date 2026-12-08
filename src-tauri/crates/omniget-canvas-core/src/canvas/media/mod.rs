@@ -1,5 +1,6 @@
 pub mod gemini;
 pub mod ledger;
+pub mod replicate;
 pub mod schema;
 pub mod transport;
 
@@ -7,6 +8,7 @@ use std::sync::{Arc, OnceLock};
 
 pub use gemini::GeminiTransport;
 pub use ledger::{Actor, Assessment, Budget, Intent, Ledger, Quote, Reserve};
+pub use replicate::ReplicateTransport;
 pub use schema::{GenRequest, JobStatus, ModelSchema, ModelSummary, ParamSpec};
 pub use transport::{CliTransport, MediaTransport};
 
