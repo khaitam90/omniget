@@ -5,9 +5,9 @@ pub mod transport;
 
 use std::sync::{Arc, OnceLock};
 
+pub use gemini::GeminiTransport;
 pub use ledger::{Actor, Assessment, Budget, Intent, Ledger, Quote, Reserve};
 pub use schema::{GenRequest, JobStatus, ModelSchema, ModelSummary, ParamSpec};
-pub use gemini::GeminiTransport;
 pub use transport::{CliTransport, MediaTransport};
 
 pub const DB_FILE: &str = "canvas-media.sqlite";

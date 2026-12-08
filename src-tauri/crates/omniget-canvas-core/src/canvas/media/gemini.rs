@@ -315,7 +315,10 @@ mod tests {
     #[test]
     fn every_model_id_is_a_canvas_identifier() {
         for (id, real, _) in MODELS {
-            assert!(schema::identifier(id), "{id} would be rejected by the canvas");
+            assert!(
+                schema::identifier(id),
+                "{id} would be rejected by the canvas"
+            );
             assert!(real.contains('.'), "{real} should be Gemini's own name");
         }
     }
@@ -327,7 +330,10 @@ mod tests {
             native_base("https://generativelanguage.googleapis.com/v1beta/openai"),
             "https://generativelanguage.googleapis.com/v1beta"
         );
-        assert_eq!(native_base("https://proxy.test/v1/"), "https://proxy.test/v1");
+        assert_eq!(
+            native_base("https://proxy.test/v1/"),
+            "https://proxy.test/v1"
+        );
     }
 
     #[test]
