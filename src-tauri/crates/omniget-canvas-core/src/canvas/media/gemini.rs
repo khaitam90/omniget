@@ -28,24 +28,40 @@ const ASPECTS: &[&str] = &[
     "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9",
 ];
 
-/// The id shown on the canvas, the name Gemini expects, and a label.
-/// Canvas ids carry no dots: `schema::identifier` rejects them.
-const MODELS: &[(&str, &str, &str)] = &[(
-    "gemini-25-flash-image",
+/// Gemini's own names for the models that answer with an image, best first.
+/// Everything the canvas shows is derived from the name, so adding one here
+/// is the whole change.
+const MODELS: &[&str] = &[
+    "gemini-3.1-flash-image",
+    "gemini-3-pro-image",
+    "gemini-3.1-flash-lite-image",
     "gemini-2.5-flash-image",
-    "Gemini 2.5 Flash Image",
-)];
+];
 
-fn real_model(id: &str) -> Option<&'static str> {
-    MODELS.iter().find(|(k, _, _)| *k == id).map(|(_, r, _)| *r)
+/// A canvas id carries no dots: `schema::identifier` rejects them.
+fn canvas_id(real: &str) -> String {
+    real.replace('.', "")
 }
 
-fn label(id: &str) -> &'static str {
-    MODELS
-        .iter()
-        .find(|(k, _, _)| *k == id)
-        .map(|(_, _, l)| *l)
-        .unwrap_or("Gemini image")
+fn real_model(id: &str) -> Option<&'static str> {
+    MODELS.iter().copied().find(|r| canvas_id(r) == id)
+}
+
+/// "gemini-3.1-flash-image" reads as "Gemini 3.1 Flash Image".
+fn label(id: &str) -> String {
+    let Some(real) = real_model(id) else {
+        return "Gemini image".to_string();
+    };
+    real.split('-')
+        .map(|w| {
+            let mut c = w.chars();
+            match c.next() {
+                Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 type Bytes = LazyLock<Mutex<HashMap<String, (Vec<u8>, String)>>>;
@@ -175,10 +191,13 @@ impl MediaTransport for GeminiTransport {
         }
         Ok(MODELS
             .iter()
-            .map(|(id, _, name)| ModelSummary {
-                model: (*id).to_string(),
-                name: (*name).to_string(),
-                kind: "image".to_string(),
+            .map(|real| {
+                let id = canvas_id(real);
+                ModelSummary {
+                    name: label(&id),
+                    model: id,
+                    kind: "image".to_string(),
+                }
             })
             .collect())
     }
@@ -189,7 +208,7 @@ impl MediaTransport for GeminiTransport {
         }
         Ok(ModelSchema {
             model: model.to_string(),
-            name: label(model).to_string(),
+            name: label(model),
             kind: "image".to_string(),
             params: vec![ParamSpec {
                 name: "aspect_ratio".to_string(),
@@ -316,13 +335,17 @@ mod tests {
 
     #[test]
     fn every_model_id_is_a_canvas_identifier() {
-        for (id, real, _) in MODELS {
+        for real in MODELS {
+            let id = canvas_id(real);
             assert!(
-                schema::identifier(id),
+                schema::identifier(&id),
                 "{id} would be rejected by the canvas"
             );
-            assert!(real.contains('.'), "{real} should be Gemini's own name");
+            assert_eq!(real_model(&id), Some(*real));
         }
+        assert_eq!(label("gemini-31-flash-image"), "Gemini 3.1 Flash Image");
+        assert_eq!(label("gemini-3-pro-image"), "Gemini 3 Pro Image");
+        assert_eq!(label("nope"), "Gemini image");
     }
 
     #[test]
