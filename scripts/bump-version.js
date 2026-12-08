@@ -124,7 +124,7 @@ const cargoLockPath = path.join(root, "src-tauri", "Cargo.lock");
 if (fs.existsSync(cargoLockPath)) {
   writeText(cargoLockPath, (content) => {
     return content.replace(
-      /(name = "omniget(?:-cli)?"\nversion = ")([^"]+)(")/g,
+      /(name = "omniget(?:-cli)?"\r?\nversion = ")([^"]+)(")/g,
       (_, a, _b, c) => `${a}${version}${c}`
     );
   });
