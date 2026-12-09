@@ -437,9 +437,17 @@ pub struct Turn {
 /// and speech models, which answer other endpoints.
 fn is_text_model(id: &str, methods: &[String]) -> bool {
     methods.iter().any(|m| m == "generateContent")
-        && !["image", "embedding", "tts", "audio", "vision", "aqa", "live"]
-            .iter()
-            .any(|w| id.contains(w))
+        && ![
+            "image",
+            "embedding",
+            "tts",
+            "audio",
+            "vision",
+            "aqa",
+            "live",
+        ]
+        .iter()
+        .any(|w| id.contains(w))
 }
 
 /// Newest first, as far as a name can tell: Gemini numbers its families, and a
@@ -450,7 +458,9 @@ fn newest_first(a: &TextModel, b: &TextModel) -> std::cmp::Ordering {
             .and_then(|rest| rest.chars().next())
             .is_some_and(|c| c.is_ascii_digit())
     };
-    numbered(&b.id).cmp(&numbered(&a.id)).then_with(|| b.id.cmp(&a.id))
+    numbered(&b.id)
+        .cmp(&numbered(&a.id))
+        .then_with(|| b.id.cmp(&a.id))
 }
 
 fn parse_models(raw: &Value) -> Vec<TextModel> {
