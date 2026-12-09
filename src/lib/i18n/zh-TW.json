@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "收合側邊欄",
     "expand_sidebar": "展開側邊欄",
     "community": "關於與社群",
-    "global": "課程與網站"
+    "global": "課程與網站",
+    "ai_image": "AI 圖片"
   },
   "command_palette": {
     "open": "前往…",
@@ -14332,5 +14333,27 @@
     "revoke": "移除",
     "pairedToast": "手機已配對。",
     "revokedToast": "手機已移除。"
+  },
+  "aiimage": {
+    "title": "AI 圖片",
+    "subtitle": "寫下想要的畫面，模型就會畫出來。",
+    "prompt_label": "描述畫面",
+    "prompt_placeholder": "白色背景上的一顆熟芒果，柔和光線",
+    "model_label": "模型",
+    "no_models": "還沒有可用的圖片模型。請先在設定裡新增 AI 金鑰。",
+    "budget_label": "花費上限",
+    "budget_save": "儲存",
+    "budget_left": "剩餘：",
+    "price": "價格：",
+    "price_free": "價格：不用付費",
+    "create": "產生圖片",
+    "working": "正在畫…",
+    "results": "圖片",
+    "empty": "還沒有圖片。",
+    "reveal": "開啟檔案位置",
+    "failed": "沒有成功。",
+    "over_budget": "花費上限低於這張圖片的價格。",
+    "status_starting": "正在準備…",
+    "status_drawing": "正在畫…"
   }
 }

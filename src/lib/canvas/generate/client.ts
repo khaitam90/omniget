@@ -111,6 +111,37 @@ export function generateSchema(model: string): Promise<ModelSchema> {
   return p;
 }
 
+export interface Created {
+  nodeId: string;
+  schema: ModelSchema;
+}
+
+/** Make a generation node on the workspace's active floor, for a screen with no canvas. */
+export function generateCreate(
+  model: string,
+  prompt: string,
+  params: Record<string, unknown>,
+  title?: string,
+  workspaceId = 'home',
+): Promise<Created> {
+  return invoke<Created>('canvas_generate_create', { workspaceId, model, prompt, params, title });
+}
+
+export interface GenVersion {
+  version: number;
+  assetPath: string;
+  assetId?: string;
+  nodeId?: string;
+  credits?: number;
+  prompt?: string;
+  model?: string;
+  createdAt?: number;
+}
+
+export function generateVersions(nodeId: string): Promise<{ nodeId: string; versions: GenVersion[] }> {
+  return invoke('canvas_generate_versions', { nodeId });
+}
+
 export function generateQuote(nodeId: string): Promise<QuoteView> {
   return invoke<QuoteView>('canvas_generate_quote', { nodeId });
 }

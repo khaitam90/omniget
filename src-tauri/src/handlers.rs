@@ -1118,6 +1118,8 @@ pub(crate) fn invoke_handler() -> impl Fn(Invoke<Wry>) -> bool + Send + Sync + '
         commands::canvas::clipboard::canvas_clipboard_read,
         commands::canvas::generate::canvas_generate_models,
         commands::canvas::generate::canvas_generate_schema,
+        commands::canvas::generate::canvas_generate_create,
+        commands::canvas::generate::canvas_generate_versions,
         commands::canvas::generate::canvas_generate_quote,
         commands::canvas::generate::canvas_generate_submit,
         commands::canvas::generate::canvas_generate_reconcile,

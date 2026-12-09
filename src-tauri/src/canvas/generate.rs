@@ -1190,6 +1190,38 @@ pub struct CreateSpec {
     pub by: Option<String>,
 }
 
+/// Make a generation node on the workspace's active floor, for a screen that
+/// has no canvas of its own.
+pub async fn create_here(
+    ws: Option<String>,
+    model: String,
+    prompt: String,
+    params: Map<String, Value>,
+    title: Option<String>,
+) -> Result<Value, String> {
+    let ws = ws
+        .map(|w| w.trim().to_string())
+        .filter(|w| !w.is_empty())
+        .unwrap_or_else(|| "home".to_string());
+    let floor = store().workspace(&ws)?.active_floor_id;
+    create(
+        &ws,
+        &floor,
+        CreateSpec {
+            model,
+            prompt,
+            params,
+            title,
+            used_in: None,
+            used_in_node: None,
+            refs: vec![],
+            at: None,
+            by: Some("user".to_string()),
+        },
+    )
+    .await
+}
+
 pub async fn create(ws: &str, floor: &str, spec: CreateSpec) -> Result<Value, String> {
     let sc = schema_of(&spec.model).await?;
     schema::check_prompt(&spec.prompt)?;

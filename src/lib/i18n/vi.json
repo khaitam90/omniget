@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "Thu gọn thanh bên",
     "expand_sidebar": "Mở rộng thanh bên",
     "community": "Giới thiệu & cộng đồng",
-    "global": "Khóa học & trang web"
+    "global": "Khóa học & trang web",
+    "ai_image": "Tạo ảnh AI"
   },
   "command_palette": {
     "open": "Đi tới…",
@@ -14332,5 +14333,27 @@
     "revoke": "Remove",
     "pairedToast": "Phone paired.",
     "revokedToast": "Phone removed."
+  },
+  "aiimage": {
+    "title": "Tạo ảnh AI",
+    "subtitle": "Tả cái ảnh muốn có, mô hình sẽ vẽ ra.",
+    "prompt_label": "Tả cái ảnh",
+    "prompt_placeholder": "Một quả xoài chín trên nền trắng, ánh sáng dịu",
+    "model_label": "Mô hình",
+    "no_models": "Chưa có mô hình vẽ ảnh nào. Vào Cài đặt thêm khoá AI trước.",
+    "budget_label": "Mức chi tối đa",
+    "budget_save": "Lưu",
+    "budget_left": "Còn lại:",
+    "price": "Giá:",
+    "price_free": "Giá: không mất gì",
+    "create": "Tạo ảnh",
+    "working": "Đang vẽ…",
+    "results": "Ảnh đã tạo",
+    "empty": "Chưa có ảnh nào.",
+    "reveal": "Mở thư mục chứa ảnh",
+    "failed": "Không tạo được.",
+    "over_budget": "Mức chi tối đa còn thấp hơn giá ảnh này.",
+    "status_starting": "Đang chuẩn bị…",
+    "status_drawing": "Đang vẽ…"
   }
 }

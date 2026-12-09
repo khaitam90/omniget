@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "收起侧边栏",
     "expand_sidebar": "展开侧边栏",
     "community": "关于与社区",
-    "global": "课程与网站"
+    "global": "课程与网站",
+    "ai_image": "AI 图片"
   },
   "command_palette": {
     "open": "前往…",
@@ -14332,5 +14333,27 @@
     "revoke": "移除",
     "pairedToast": "手机已配对。",
     "revokedToast": "手机已移除。"
+  },
+  "aiimage": {
+    "title": "AI 图片",
+    "subtitle": "写下想要的画面，模型就会画出来。",
+    "prompt_label": "描述画面",
+    "prompt_placeholder": "白色背景上的一个熟芒果，柔和光线",
+    "model_label": "模型",
+    "no_models": "还没有可用的图片模型。请先在设置里添加 AI 密钥。",
+    "budget_label": "花费上限",
+    "budget_save": "保存",
+    "budget_left": "剩余：",
+    "price": "价格：",
+    "price_free": "价格：不用付费",
+    "create": "生成图片",
+    "working": "正在画…",
+    "results": "图片",
+    "empty": "还没有图片。",
+    "reveal": "打开文件位置",
+    "failed": "没有成功。",
+    "over_budget": "花费上限低于这张图片的价格。",
+    "status_starting": "正在准备…",
+    "status_drawing": "正在画…"
   }
 }

@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "Réduire la barre latérale",
     "expand_sidebar": "Développer la barre latérale",
     "community": "À propos et communauté",
-    "global": "Cours et Sites"
+    "global": "Cours et Sites",
+    "ai_image": "Images IA"
   },
   "command_palette": {
     "open": "Aller à…",
@@ -14332,5 +14333,27 @@
     "revoke": "Retirer",
     "pairedToast": "Téléphone associé.",
     "revokedToast": "Téléphone retiré."
+  },
+  "aiimage": {
+    "title": "Images IA",
+    "subtitle": "Décrivez une image, le modèle la dessine.",
+    "prompt_label": "Décrivez l’image",
+    "prompt_placeholder": "Une mangue mûre sur fond blanc, lumière douce",
+    "model_label": "Modèle",
+    "no_models": "Aucun modèle d’image n’est prêt. Ajoutez d’abord une clé IA dans les Réglages.",
+    "budget_label": "Plafond de dépense",
+    "budget_save": "Enregistrer",
+    "budget_left": "Reste :",
+    "price": "Prix :",
+    "price_free": "Prix : rien à payer",
+    "create": "Créer l’image",
+    "working": "Dessin en cours…",
+    "results": "Images",
+    "empty": "Aucune image pour l’instant.",
+    "reveal": "Afficher le fichier",
+    "failed": "Cela n’a pas marché.",
+    "over_budget": "Le plafond de dépense est trop bas pour cette image.",
+    "status_starting": "Préparation…",
+    "status_drawing": "Dessin en cours…"
   }
 }

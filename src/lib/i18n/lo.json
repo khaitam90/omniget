@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "ຫຍໍ້ແຖບຂ້າງ",
     "expand_sidebar": "ຂະຫຍາຍແຖບຂ້າງ",
     "community": "About & community",
-    "global": "ຫຼັກສູດ ແລະ ເວັບໄຊ"
+    "global": "ຫຼັກສູດ ແລະ ເວັບໄຊ",
+    "ai_image": "ຮູບ AI"
   },
   "command_palette": {
     "open": "Go to…",
@@ -14332,5 +14333,27 @@
     "revoke": "ລຶບອອກ",
     "pairedToast": "ຈັບຄູ່ມືຖືແລ້ວ.",
     "revokedToast": "ລຶບມືຖືອອກແລ້ວ."
+  },
+  "aiimage": {
+    "title": "ຮູບ AI",
+    "subtitle": "ບອກຮູບທີ່ຢາກໄດ້ ແລ້ວໂມເດນຈະແຕ້ມໃຫ້.",
+    "prompt_label": "ບອກລັກສະນະຂອງຮູບ",
+    "prompt_placeholder": "ໝາກມ່ວງສຸກເທິງພື້ນສີຂາວ ແສງອ່ອນ",
+    "model_label": "ໂມເດນ",
+    "no_models": "ຍັງບໍ່ມີໂມເດນແຕ້ມຮູບ. ໃຫ້ເພີ່ມກະແຈ AI ໃນການຕັ້ງຄ່າກ່ອນ.",
+    "budget_label": "ເພດານການໃຊ້ຈ່າຍ",
+    "budget_save": "ບັນທຶກ",
+    "budget_left": "ຍັງເຫຼືອ:",
+    "price": "ລາຄາ:",
+    "price_free": "ລາຄາ: ບໍ່ຕ້ອງຈ່າຍ",
+    "create": "ແຕ້ມຮູບ",
+    "working": "ກຳລັງແຕ້ມ…",
+    "results": "ຮູບ",
+    "empty": "ຍັງບໍ່ມີຮູບ.",
+    "reveal": "ເປີດບ່ອນເກັບໄຟລ໌",
+    "failed": "ບໍ່ສຳເລັດ.",
+    "over_budget": "ເພດານການໃຊ້ຈ່າຍຕ່ຳກວ່າລາຄາຮູບນີ້.",
+    "status_starting": "ກຳລັງກຽມ…",
+    "status_drawing": "ກຳລັງແຕ້ມ…"
   }
 }

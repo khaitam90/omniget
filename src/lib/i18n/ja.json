@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "サイドバーを折りたたむ",
     "expand_sidebar": "サイドバーを展開",
     "community": "情報とコミュニティ",
-    "global": "コースとサイト"
+    "global": "コースとサイト",
+    "ai_image": "AI画像"
   },
   "command_palette": {
     "open": "移動…",
@@ -14332,5 +14333,27 @@
     "revoke": "削除",
     "pairedToast": "スマホをペアリングしました。",
     "revokedToast": "スマホを削除しました。"
+  },
+  "aiimage": {
+    "title": "AI画像",
+    "subtitle": "ほしい絵を書けば、モデルが描きます。",
+    "prompt_label": "絵の説明",
+    "prompt_placeholder": "白い背景に熟したマンゴー、やわらかい光",
+    "model_label": "モデル",
+    "no_models": "使える画像モデルがありません。先に設定でAIキーを追加してください。",
+    "budget_label": "使える上限",
+    "budget_save": "保存",
+    "budget_left": "残り:",
+    "price": "料金:",
+    "price_free": "料金: かかりません",
+    "create": "画像を作る",
+    "working": "描いています…",
+    "results": "できた画像",
+    "empty": "まだ画像はありません。",
+    "reveal": "ファイルの場所を開く",
+    "failed": "うまくいきませんでした。",
+    "over_budget": "この画像には上限が足りません。",
+    "status_starting": "準備しています…",
+    "status_drawing": "描いています…"
   }
 }

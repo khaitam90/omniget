@@ -1,5 +1,5 @@
 use omniget_canvas_core::canvas::media::{Actor, ModelSchema, ModelSummary};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::canvas::generate;
 
@@ -11,6 +11,22 @@ pub async fn canvas_generate_models() -> Result<Vec<ModelSummary>, String> {
 #[tauri::command(root = "omniget_ipc")]
 pub async fn canvas_generate_schema(model: String) -> Result<ModelSchema, String> {
     generate::schema_of(&model).await
+}
+
+#[tauri::command(root = "omniget_ipc")]
+pub async fn canvas_generate_create(
+    workspace_id: Option<String>,
+    model: String,
+    prompt: String,
+    params: Option<Map<String, Value>>,
+    title: Option<String>,
+) -> Result<Value, String> {
+    generate::create_here(workspace_id, model, prompt, params.unwrap_or_default(), title).await
+}
+
+#[tauri::command(root = "omniget_ipc")]
+pub async fn canvas_generate_versions(node_id: String) -> Result<Value, String> {
+    generate::versions(&node_id)
 }
 
 #[tauri::command(root = "omniget_ipc")]

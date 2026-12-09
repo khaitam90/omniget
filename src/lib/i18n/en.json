@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "Collapse sidebar",
     "expand_sidebar": "Expand sidebar",
     "community": "About & community",
-    "global": "Courses & Sites"
+    "global": "Courses & Sites",
+    "ai_image": "AI images"
   },
   "command_palette": {
     "open": "Go to…",
@@ -14332,5 +14333,27 @@
     "revoke": "Remove",
     "pairedToast": "Phone paired.",
     "revokedToast": "Phone removed."
+  },
+  "aiimage": {
+    "title": "AI images",
+    "subtitle": "Describe a picture and the model draws it.",
+    "prompt_label": "Describe the picture",
+    "prompt_placeholder": "A ripe mango on a plain white background, soft daylight",
+    "model_label": "Model",
+    "no_models": "No image model is ready. Add an AI key in Settings first.",
+    "budget_label": "Spending ceiling",
+    "budget_save": "Save",
+    "budget_left": "Left:",
+    "price": "Price:",
+    "price_free": "Price: nothing to pay",
+    "create": "Make the picture",
+    "working": "Drawing…",
+    "results": "Pictures",
+    "empty": "No picture yet.",
+    "reveal": "Show the file",
+    "failed": "It did not work.",
+    "over_budget": "The spending ceiling is too low for this picture.",
+    "status_starting": "Getting ready…",
+    "status_drawing": "Drawing…"
   }
 }

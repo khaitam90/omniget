@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "Recolher barra lateral",
     "expand_sidebar": "Expandir barra lateral",
     "community": "Sobre e comunidade",
-    "global": "Cursos e Sites"
+    "global": "Cursos e Sites",
+    "ai_image": "Imagens IA"
   },
   "command_palette": {
     "open": "Ir para…",
@@ -14332,5 +14333,27 @@
     "revoke": "Remover",
     "pairedToast": "Celular pareado.",
     "revokedToast": "Celular removido."
+  },
+  "aiimage": {
+    "title": "Imagens IA",
+    "subtitle": "Descreva uma imagem e o modelo a desenha.",
+    "prompt_label": "Descreva a imagem",
+    "prompt_placeholder": "Uma manga madura sobre fundo branco, luz suave",
+    "model_label": "Modelo",
+    "no_models": "Nenhum modelo de imagem pronto. Adicione uma chave de IA nas Configurações.",
+    "budget_label": "Limite de gastos",
+    "budget_save": "Salvar",
+    "budget_left": "Restante:",
+    "price": "Preço:",
+    "price_free": "Preço: nada a pagar",
+    "create": "Criar a imagem",
+    "working": "Desenhando…",
+    "results": "Imagens",
+    "empty": "Nenhuma imagem ainda.",
+    "reveal": "Mostrar o arquivo",
+    "failed": "Não deu certo.",
+    "over_budget": "O limite de gastos é baixo demais para esta imagem.",
+    "status_starting": "Preparando…",
+    "status_drawing": "Desenhando…"
   }
 }

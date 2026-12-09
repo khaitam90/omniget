@@ -1132,7 +1132,8 @@
     "collapse_sidebar": "Comprimi barra laterale",
     "expand_sidebar": "Espandi barra laterale",
     "community": "Info e community",
-    "global": "Corsi e Siti"
+    "global": "Corsi e Siti",
+    "ai_image": "Immagini IA"
   },
   "command_palette": {
     "open": "Vai a…",
@@ -14332,5 +14333,27 @@
     "revoke": "Rimuovi",
     "pairedToast": "Telefono associato.",
     "revokedToast": "Telefono rimosso."
+  },
+  "aiimage": {
+    "title": "Immagini IA",
+    "subtitle": "Descrivi un’immagine e il modello la disegna.",
+    "prompt_label": "Descrivi l’immagine",
+    "prompt_placeholder": "Un mango maturo su sfondo bianco, luce morbida",
+    "model_label": "Modello",
+    "no_models": "Nessun modello di immagine pronto. Aggiungi prima una chiave IA nelle Impostazioni.",
+    "budget_label": "Tetto di spesa",
+    "budget_save": "Salva",
+    "budget_left": "Resta:",
+    "price": "Prezzo:",
+    "price_free": "Prezzo: niente da pagare",
+    "create": "Crea l’immagine",
+    "working": "Sto disegnando…",
+    "results": "Immagini",
+    "empty": "Ancora nessuna immagine.",
+    "reveal": "Mostra il file",
+    "failed": "Non ha funzionato.",
+    "over_budget": "Il tetto di spesa è troppo basso per questa immagine.",
+    "status_starting": "Preparazione…",
+    "status_drawing": "Sto disegnando…"
   }
 }
