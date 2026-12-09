@@ -1119,6 +1119,8 @@ pub(crate) fn invoke_handler() -> impl Fn(Invoke<Wry>) -> bool + Send + Sync + '
         commands::canvas::generate::canvas_generate_models,
         commands::canvas::generate::canvas_generate_schema,
         commands::canvas::generate::canvas_generate_create,
+        commands::ai_chat::ai_chat_models,
+        commands::ai_chat::ai_chat_say,
         commands::canvas::generate::canvas_generate_versions,
         commands::canvas::generate::canvas_generate_quote,
         commands::canvas::generate::canvas_generate_submit,

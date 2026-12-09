@@ -6514,7 +6514,7 @@ dependencies = [
 
 [[package]]
 name = "omniget"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "aes 0.8.4",
  "anyhow",
@@ -6696,7 +6696,7 @@ dependencies = [
 
 [[package]]
 name = "omniget-cli"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "anyhow",
  "async-stream",

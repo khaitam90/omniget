@@ -1133,7 +1133,8 @@
     "expand_sidebar": "展开侧边栏",
     "community": "关于与社区",
     "global": "课程与网站",
-    "ai_image": "AI 图片"
+    "ai_image": "AI 图片",
+    "ai_chat": "AI chat"
   },
   "command_palette": {
     "open": "前往…",
@@ -14355,5 +14356,22 @@
     "over_budget": "花费上限低于这张图片的价格。",
     "status_starting": "正在准备…",
     "status_drawing": "正在画…"
+  },
+  "aichat": {
+    "title": "AI chat",
+    "subtitle": "Ask a model anything, in writing.",
+    "model_label": "Model",
+    "no_models": "No chat model is ready. Add an AI key in Settings first.",
+    "placeholder": "Type your question, Enter to send",
+    "send": "Send",
+    "sending": "Sending…",
+    "thinking": "Thinking…",
+    "clear": "Clear chat",
+    "empty": "No messages yet.",
+    "you": "You",
+    "model": "Model",
+    "no_key": "No AI key saved yet. Add one in Settings.",
+    "bad_key": "The AI key was refused. Check it in Settings.",
+    "rate_limited": "The model is busy right now. Try again in a moment."
   }
 }

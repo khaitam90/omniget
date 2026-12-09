@@ -409,3 +409,180 @@ mod tests {
         assert!(provider_error(429, body).starts_with("PROVIDER_RATE_LIMITED"));
     }
 }
+
+// ---------------------------------------------------------------------------
+// Plain text chat.
+//
+// `generateContent` is the same endpoint for words as for pictures, so the key
+// already saved for images can hold a conversation without any new setup. The
+// model list is asked of the API rather than hardcoded: Google renames and
+// retires text models faster than a constant here could follow.
+
+/// A text model, as the key's own account may use it.
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TextModel {
+    pub id: String,
+    pub label: String,
+}
+
+/// One turn of a conversation. `role` is "user" or "model".
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct Turn {
+    pub role: String,
+    pub text: String,
+}
+
+/// Can this model hold a conversation? The list also carries image, embedding
+/// and speech models, which answer other endpoints.
+fn is_text_model(id: &str, methods: &[String]) -> bool {
+    methods.iter().any(|m| m == "generateContent")
+        && !["image", "embedding", "tts", "audio", "vision", "aqa", "live"]
+            .iter()
+            .any(|w| id.contains(w))
+}
+
+/// Newest first, as far as a name can tell: Gemini numbers its families, and a
+/// name with no number (`gemini-pro`) is an older alias, so it sorts last.
+fn newest_first(a: &TextModel, b: &TextModel) -> std::cmp::Ordering {
+    let numbered = |id: &str| {
+        id.strip_prefix("gemini-")
+            .and_then(|rest| rest.chars().next())
+            .is_some_and(|c| c.is_ascii_digit())
+    };
+    numbered(&b.id).cmp(&numbered(&a.id)).then_with(|| b.id.cmp(&a.id))
+}
+
+fn parse_models(raw: &Value) -> Vec<TextModel> {
+    let empty = Vec::new();
+    let mut out: Vec<TextModel> = raw["models"]
+        .as_array()
+        .unwrap_or(&empty)
+        .iter()
+        .filter_map(|m| {
+            let id = m["name"].as_str()?.strip_prefix("models/")?.to_string();
+            let methods: Vec<String> = m["supportedGenerationMethods"]
+                .as_array()
+                .unwrap_or(&empty)
+                .iter()
+                .filter_map(|v| v.as_str().map(str::to_string))
+                .collect();
+            if !is_text_model(&id, &methods) {
+                return None;
+            }
+            let label = m["displayName"].as_str().unwrap_or(&id).to_string();
+            Some(TextModel { id, label })
+        })
+        .collect();
+    out.sort_by(newest_first);
+    out
+}
+
+/// The words of an answer, or why there are none.
+fn answer_text(raw: &Value) -> Result<String, String> {
+    let text: String = raw["candidates"][0]["content"]["parts"]
+        .as_array()
+        .map(|parts| {
+            parts
+                .iter()
+                .filter_map(|p| p["text"].as_str())
+                .collect::<Vec<_>>()
+                .join("")
+        })
+        .unwrap_or_default();
+    if text.trim().is_empty() {
+        let why = raw["candidates"][0]["finishReason"]
+            .as_str()
+            .or_else(|| raw["promptFeedback"]["blockReason"].as_str())
+            .unwrap_or("the answer held no words");
+        return Err(format!("PROVIDER_NO_ANSWER: {why}"));
+    }
+    Ok(text)
+}
+
+impl GeminiTransport {
+    async fn get(&self, path: &str) -> Result<Value, String> {
+        let client = reqwest::Client::builder()
+            .timeout(TIMEOUT)
+            .build()
+            .map_err(|_| "PROVIDER_CLIENT_UNAVAILABLE".to_string())?;
+        let res = client
+            .get(format!("{}/{path}", self.base))
+            .header("x-goog-api-key", &self.key)
+            .send()
+            .await
+            .map_err(|e| format!("PROVIDER_UNREACHABLE: {e}"))?;
+        let code = res.status().as_u16();
+        let text = res.text().await.unwrap_or_default();
+        if !(200..300).contains(&code) {
+            return Err(provider_error(code, &text));
+        }
+        serde_json::from_str(&text).map_err(|_| "PROVIDER_BAD_RESPONSE".to_string())
+    }
+
+    /// The text models this key may use, newest first.
+    pub async fn text_models(&self) -> Result<Vec<TextModel>, String> {
+        Ok(parse_models(&self.get("models?pageSize=200").await?))
+    }
+
+    /// One answer to the conversation so far. The whole conversation goes with
+    /// every turn, so nothing has to be kept on this side.
+    pub async fn say(&self, model: &str, turns: &[Turn]) -> Result<String, String> {
+        if turns.is_empty() {
+            return Err("PROVIDER_REQUEST_REJECTED: nothing to say".into());
+        }
+        let contents: Vec<Value> = turns
+            .iter()
+            .map(|t| {
+                json!({
+                    "role": if t.role == "model" { "model" } else { "user" },
+                    "parts": [{ "text": t.text }],
+                })
+            })
+            .collect();
+        let raw = self
+            .post(
+                &format!("models/{model}:generateContent"),
+                json!({ "contents": contents }),
+            )
+            .await?;
+        answer_text(&raw)
+    }
+}
+
+#[cfg(test)]
+mod chat_tests {
+    use super::*;
+
+    #[test]
+    fn only_the_models_that_talk_are_offered() {
+        let raw = json!({ "models": [
+            { "name": "models/gemini-2.5-flash", "displayName": "Gemini 2.5 Flash",
+              "supportedGenerationMethods": ["generateContent"] },
+            { "name": "models/gemini-3.1-flash-image", "displayName": "image one",
+              "supportedGenerationMethods": ["generateContent"] },
+            { "name": "models/text-embedding-004", "displayName": "embed",
+              "supportedGenerationMethods": ["embedContent"] },
+            { "name": "models/gemini-3-pro", "displayName": "Gemini 3 Pro",
+              "supportedGenerationMethods": ["generateContent", "countTokens"] },
+            { "name": "models/gemini-pro", "displayName": "old alias",
+              "supportedGenerationMethods": ["generateContent"] },
+        ]});
+        let ids: Vec<String> = parse_models(&raw).into_iter().map(|m| m.id).collect();
+        assert_eq!(ids, ["gemini-3-pro", "gemini-2.5-flash", "gemini-pro"]);
+    }
+
+    #[test]
+    fn an_answer_is_its_parts_joined() {
+        let raw = json!({ "candidates": [{ "content": { "parts": [
+            { "text": "Chào" }, { "text": " Sếp" },
+        ]}}]});
+        assert_eq!(answer_text(&raw).unwrap(), "Chào Sếp");
+    }
+
+    #[test]
+    fn a_blocked_answer_says_why() {
+        let raw = json!({ "promptFeedback": { "blockReason": "SAFETY" } });
+        assert_eq!(answer_text(&raw).unwrap_err(), "PROVIDER_NO_ANSWER: SAFETY");
+    }
+}

@@ -1,5 +1,6 @@
 pub mod after_downloads;
 pub mod ai;
+pub mod ai_chat;
 pub mod app_lifecycle;
 pub mod aria2_remote;
 pub mod assist;

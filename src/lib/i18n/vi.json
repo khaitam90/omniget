@@ -1133,7 +1133,8 @@
     "expand_sidebar": "Mở rộng thanh bên",
     "community": "Giới thiệu & cộng đồng",
     "global": "Khóa học & trang web",
-    "ai_image": "Tạo ảnh AI"
+    "ai_image": "Tạo ảnh AI",
+    "ai_chat": "Trò chuyện AI"
   },
   "command_palette": {
     "open": "Đi tới…",
@@ -14355,5 +14356,22 @@
     "over_budget": "Mức chi tối đa còn thấp hơn giá ảnh này.",
     "status_starting": "Đang chuẩn bị…",
     "status_drawing": "Đang vẽ…"
+  },
+  "aichat": {
+    "title": "Trò chuyện AI",
+    "subtitle": "Hỏi mô hình bất cứ điều gì, bằng chữ.",
+    "model_label": "Mô hình",
+    "no_models": "Chưa có mô hình trò chuyện nào. Vào Cài đặt thêm khoá AI trước.",
+    "placeholder": "Gõ câu hỏi, bấm Enter để gửi",
+    "send": "Gửi",
+    "sending": "Đang gửi…",
+    "thinking": "Đang nghĩ…",
+    "clear": "Xoá cuộc trò chuyện",
+    "empty": "Chưa có tin nhắn nào.",
+    "you": "Sếp",
+    "model": "Mô hình",
+    "no_key": "Chưa lưu khoá AI nào. Vào Cài đặt thêm khoá.",
+    "bad_key": "Khoá AI bị từ chối. Kiểm tra lại trong Cài đặt.",
+    "rate_limited": "Mô hình đang bận. Thử lại một lát nữa."
   }
 }

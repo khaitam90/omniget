@@ -1133,7 +1133,8 @@
     "expand_sidebar": "Espandi barra laterale",
     "community": "Info e community",
     "global": "Corsi e Siti",
-    "ai_image": "Immagini IA"
+    "ai_image": "Immagini IA",
+    "ai_chat": "AI chat"
   },
   "command_palette": {
     "open": "Vai a…",
@@ -14355,5 +14356,22 @@
     "over_budget": "Il tetto di spesa è troppo basso per questa immagine.",
     "status_starting": "Preparazione…",
     "status_drawing": "Sto disegnando…"
+  },
+  "aichat": {
+    "title": "AI chat",
+    "subtitle": "Ask a model anything, in writing.",
+    "model_label": "Model",
+    "no_models": "No chat model is ready. Add an AI key in Settings first.",
+    "placeholder": "Type your question, Enter to send",
+    "send": "Send",
+    "sending": "Sending…",
+    "thinking": "Thinking…",
+    "clear": "Clear chat",
+    "empty": "No messages yet.",
+    "you": "You",
+    "model": "Model",
+    "no_key": "No AI key saved yet. Add one in Settings.",
+    "bad_key": "The AI key was refused. Check it in Settings.",
+    "rate_limited": "The model is busy right now. Try again in a moment."
   }
 }

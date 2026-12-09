@@ -24,7 +24,7 @@ describe("paletteNavEntries", () => {
 
   it("only lists the core pages it is given", () => {
     const core = CORE_NAV_ITEMS.filter((item) => item.href !== "/world");
-    expect(paletteNavEntries(core, [], {}).map((entry) => entry.id)).toEqual(["nav-home", "nav-downloads", "nav-global", "nav-superpowers", "nav-ai-image", "nav-settings", "nav-community"]);
+    expect(paletteNavEntries(core, [], {}).map((entry) => entry.id)).toEqual(["nav-home", "nav-downloads", "nav-global", "nav-superpowers", "nav-ai-image", "nav-ai-chat", "nav-settings", "nav-community"]);
   });
 
   it("carries the label source and the keywords", () => {

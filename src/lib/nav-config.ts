@@ -19,11 +19,12 @@ export const CORE_NAV_ITEMS: NavItem[] = [
   { href: "/superpowers", labelKey: "nav.superpowers", icon: "superpowers", group: "app", order: 30, keywords: "tools ferramentas superpowers superpoderes extras" },
   { href: "/world", labelKey: "nav.world", icon: "world", group: "app", order: 35, keywords: "canvas world agents agentes casa house" },
   { href: "/ai-image", labelKey: "nav.ai_image", icon: "palette", group: "app", order: 36, keywords: "ai image picture generate gemini imagem imagen tao anh" },
+  { href: "/ai-chat", labelKey: "nav.ai_chat", icon: "guildchat", group: "app", order: 37, keywords: "ai chat talk ask model gemini conversa charla tro chuyen hoi dap" },
   { href: "/settings", labelKey: "nav.settings", icon: "settings", group: "app", order: 40, keywords: "preferences options config configurações" },
   { href: "/community", labelKey: "nav.community", icon: "community", group: "app", order: 50, keywords: "community comunidade chat discord info about sobre version changelog project" },
 ];
 
-const BEYOND_DOWNLOADS = new Set(["/superpowers", "/world", "/ai-image"]);
+const BEYOND_DOWNLOADS = new Set(["/superpowers", "/world", "/ai-image", "/ai-chat"]);
 
 export function visibleCoreNav(opts: { downloadsOnly?: boolean; worldEnabled?: boolean }): NavItem[] {
   return CORE_NAV_ITEMS.filter((item) => {

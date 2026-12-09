@@ -1133,7 +1133,8 @@
     "expand_sidebar": "Развернуть боковую панель",
     "community": "О программе и сообщество",
     "global": "Курсы и сайты",
-    "ai_image": "Картинки ИИ"
+    "ai_image": "Картинки ИИ",
+    "ai_chat": "AI chat"
   },
   "command_palette": {
     "open": "Перейти…",
@@ -14355,5 +14356,22 @@
     "over_budget": "Предел расходов меньше цены этой картинки.",
     "status_starting": "Готовлюсь…",
     "status_drawing": "Рисую…"
+  },
+  "aichat": {
+    "title": "AI chat",
+    "subtitle": "Ask a model anything, in writing.",
+    "model_label": "Model",
+    "no_models": "No chat model is ready. Add an AI key in Settings first.",
+    "placeholder": "Type your question, Enter to send",
+    "send": "Send",
+    "sending": "Sending…",
+    "thinking": "Thinking…",
+    "clear": "Clear chat",
+    "empty": "No messages yet.",
+    "you": "You",
+    "model": "Model",
+    "no_key": "No AI key saved yet. Add one in Settings.",
+    "bad_key": "The AI key was refused. Check it in Settings.",
+    "rate_limited": "The model is busy right now. Try again in a moment."
   }
 }
