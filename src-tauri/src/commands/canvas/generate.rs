@@ -21,7 +21,14 @@ pub async fn canvas_generate_create(
     params: Option<Map<String, Value>>,
     title: Option<String>,
 ) -> Result<Value, String> {
-    generate::create_here(workspace_id, model, prompt, params.unwrap_or_default(), title).await
+    generate::create_here(
+        workspace_id,
+        model,
+        prompt,
+        params.unwrap_or_default(),
+        title,
+    )
+    .await
 }
 
 #[tauri::command(root = "omniget_ipc")]

@@ -23,7 +23,7 @@ export const CORE_NAV_ITEMS: NavItem[] = [
   { href: "/community", labelKey: "nav.community", icon: "community", group: "app", order: 50, keywords: "community comunidade chat discord info about sobre version changelog project" },
 ];
 
-const BEYOND_DOWNLOADS = new Set(["/superpowers", "/world"]);
+const BEYOND_DOWNLOADS = new Set(["/superpowers", "/world", "/ai-image"]);
 
 export function visibleCoreNav(opts: { downloadsOnly?: boolean; worldEnabled?: boolean }): NavItem[] {
   return CORE_NAV_ITEMS.filter((item) => {
